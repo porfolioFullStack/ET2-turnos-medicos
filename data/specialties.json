@@ -1,0 +1,17 @@
+[
+  {
+    "id": "clinica",
+    "name": "Clinica medica",
+    "description": "Atencion general y preventiva."
+  },
+  {
+    "id": "pediatria",
+    "name": "Pediatria",
+    "description": "Salud infantil y control de crecimiento."
+  },
+  {
+    "id": "cardiologia",
+    "name": "Cardiologia",
+    "description": "Evaluacion cardiovascular."
+  }
+]

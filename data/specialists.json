@@ -1,0 +1,23 @@
+[
+  {
+    "id": "esp-1",
+    "name": "Dra. Sofia Lopez",
+    "specialtyId": "clinica",
+    "bio": "Medicina general con enfoque preventivo.",
+    "availableDays": ["Lun", "Mie", "Vie"]
+  },
+  {
+    "id": "esp-2",
+    "name": "Dr. Mateo Rivas",
+    "specialtyId": "pediatria",
+    "bio": "Seguimiento integral de pacientes pediatras.",
+    "availableDays": ["Mar", "Jue"]
+  },
+  {
+    "id": "esp-3",
+    "name": "Dra. Lucia Ortega",
+    "specialtyId": "cardiologia",
+    "bio": "Evaluaciones cardiologicas y control anual.",
+    "availableDays": ["Lun", "Jue"]
+  }
+]

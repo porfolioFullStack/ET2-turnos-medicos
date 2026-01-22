@@ -1,0 +1,18 @@
+[
+  {
+    "id": "turno-1",
+    "patientName": "Juan Perez",
+    "specialistId": "esp-1",
+    "date": "2026-02-02",
+    "time": "09:30",
+    "status": "pendiente"
+  },
+  {
+    "id": "turno-2",
+    "patientName": "Camila Duarte",
+    "specialistId": "esp-2",
+    "date": "2026-02-04",
+    "time": "11:00",
+    "status": "confirmado"
+  }
+]
