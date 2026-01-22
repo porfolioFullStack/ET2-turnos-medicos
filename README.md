@@ -84,10 +84,7 @@ Las vistas consumen el store y se re-renderizan sin recargar la pagina.
 
 ## Despliegue estatico (GitHub Pages)
 
-1. Crear un repositorio en GitHub.
-2. Subir este proyecto (rama main/master).
-3. En Settings > Pages, seleccionar la rama y carpeta raiz.
-4. Abrir la URL publicada por GitHub Pages.
+https://porfoliofullstack.github.io/ET2-turnos-medicos/
 
 ## Notas de desarrollo
 
