@@ -9,6 +9,20 @@ export function dashboardView(state) {
   }
 
   const appointments = state.appointments || [];
+  const stats = appointments.reduce(
+    (acc, item) => {
+      acc.total += 1;
+      if (item.status === 'pendiente') {
+        acc.pending += 1;
+      } else if (item.status === 'confirmado') {
+        acc.confirmed += 1;
+      } else if (item.status === 'cancelado') {
+        acc.canceled += 1;
+      }
+      return acc;
+    },
+    { total: 0, pending: 0, confirmed: 0, canceled: 0 }
+  );
 
   return `
     <section class="panel">
@@ -17,7 +31,13 @@ export function dashboardView(state) {
       <div class="card-grid">
         <article class="card">
           <h3>Turnos activos</h3>
-          <p class="meta">${appointments.length} turnos registrados.</p>
+          <p class="meta">${stats.total} turnos registrados.</p>
+        </article>
+        <article class="card">
+          <h3>Resumen de estados</h3>
+          <p class="meta">Pendientes: ${stats.pending}</p>
+          <p class="meta">Confirmados: ${stats.confirmed}</p>
+          <p class="meta">Cancelados: ${stats.canceled}</p>
         </article>
         <article class="card">
           <h3>Acciones sugeridas</h3>
