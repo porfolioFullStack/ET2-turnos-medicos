@@ -53,6 +53,8 @@ export function specialtiesView(state) {
 
   const specialties = state.specialties || [];
   const selected = state.ui?.specialtyFilter || 'all';
+  const nameFilter = state.ui?.nameFilter || '';
+  const availabilityFilter = state.ui?.availabilityFilter || 'all';
   const specialists = (state.specialists || []).map((item) => {
     const specialty = specialties.find((spec) => spec.id === item.specialtyId);
     return {
@@ -60,10 +62,35 @@ export function specialtiesView(state) {
       specialtyName: specialty ? specialty.name : 'Sin especialidad'
     };
   });
-  const filteredSpecialists =
+  const filteredBySpecialty =
     selected === 'all'
       ? specialists
       : specialists.filter((item) => item.specialtyId === selected);
+
+  const loweredSearch = nameFilter.trim().toLowerCase();
+  const filteredByName = loweredSearch
+    ? filteredBySpecialty.filter((item) =>
+        item.name.toLowerCase().includes(loweredSearch)
+      )
+    : filteredBySpecialty;
+
+  const filteredSpecialists = filteredByName.filter((item) => {
+    if (availabilityFilter === 'all') {
+      return true;
+    }
+    if (availabilityFilter === 'today') {
+      return item.availableDays?.includes(getTodayLabel());
+    }
+    if (availabilityFilter === 'week') {
+      return (item.availableDays || []).length > 0;
+    }
+    if (availabilityFilter === 'agenda') {
+      return (state.appointments || []).some(
+        (appointment) => appointment.specialistId === item.id
+      );
+    }
+    return true;
+  });
 
   return `
     <section class="panel">
@@ -84,6 +111,25 @@ export function specialtiesView(state) {
               .join('')}
           </select>
         </label>
+        <label>
+          Buscar por nombre
+          <input type="search" id="name-filter" placeholder="Ej: Lopez" value="${nameFilter}">
+        </label>
+        <label>
+          Disponibilidad
+          <select id="availability-filter">
+            <option value="all"${availabilityFilter === 'all' ? ' selected' : ''}>Todas</option>
+            <option value="today"${
+              availabilityFilter === 'today' ? ' selected' : ''
+            }>Disponible hoy</option>
+            <option value="week"${
+              availabilityFilter === 'week' ? ' selected' : ''
+            }>Disponible esta semana</option>
+            <option value="agenda"${
+              availabilityFilter === 'agenda' ? ' selected' : ''
+            }>Agenda cargada</option>
+          </select>
+        </label>
         <button type="button" id="specialty-filter-clear">Limpiar filtro</button>
       </div>
       ${renderSpecialties(specialties)}
@@ -96,9 +142,16 @@ export function specialtiesView(state) {
   `;
 }
 
+function getTodayLabel() {
+  const labels = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
+  return labels[new Date().getDay()];
+}
+
 export function mountSpecialtiesView() {
   const select = document.getElementById('specialty-filter');
   const clear = document.getElementById('specialty-filter-clear');
+  const nameInput = document.getElementById('name-filter');
+  const availabilitySelect = document.getElementById('availability-filter');
 
   if (select) {
     select.addEventListener('change', (event) => {
@@ -108,10 +161,33 @@ export function mountSpecialtiesView() {
     });
   }
 
+  if (nameInput) {
+    nameInput.addEventListener('input', (event) => {
+      const value = event.target.value || '';
+      const current = getState().ui || {};
+      setState({ ui: { ...current, nameFilter: value } });
+    });
+  }
+
+  if (availabilitySelect) {
+    availabilitySelect.addEventListener('change', (event) => {
+      const value = event.target.value || 'all';
+      const current = getState().ui || {};
+      setState({ ui: { ...current, availabilityFilter: value } });
+    });
+  }
+
   if (clear) {
     clear.addEventListener('click', () => {
       const current = getState().ui || {};
-      setState({ ui: { ...current, specialtyFilter: 'all' } });
+      setState({
+        ui: {
+          ...current,
+          specialtyFilter: 'all',
+          nameFilter: '',
+          availabilityFilter: 'all'
+        }
+      });
     });
   }
 }

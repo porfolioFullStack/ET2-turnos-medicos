@@ -29,7 +29,12 @@ initStore({
   specialties: [],
   specialists: [],
   appointments: [],
-  ui: { loading: true, specialtyFilter: 'all' }
+  ui: {
+    loading: true,
+    specialtyFilter: 'all',
+    nameFilter: '',
+    availabilityFilter: 'all'
+  }
 });
 
 subscribe(renderCurrent);
