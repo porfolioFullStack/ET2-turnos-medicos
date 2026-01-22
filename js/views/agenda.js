@@ -22,7 +22,7 @@ export function agendaView(state) {
 
   return `
     <section class="panel">
-      <h2>Agenda del especialista</h2>
+      <h2>${getAgendaTitle(role)}</h2>
       <p class="meta">${getAgendaCopy(role)}</p>
       <div class="card-grid">
         ${visibleAppointments
@@ -58,6 +58,16 @@ function getAgendaCopy(role) {
   return 'Tus turnos solicitados y confirmados.';
 }
 
+function getAgendaTitle(role) {
+  if (role === 'specialist') {
+    return 'Agenda del especialista';
+  }
+  if (role === 'admin') {
+    return 'Agenda del administrador';
+  }
+  return 'Agenda del paciente';
+}
+
 function renderAgendaActions(role, status, id) {
   if (role === 'patient') {
     if (status === 'pendiente' || status === 'confirmado') {
@@ -69,12 +79,22 @@ function renderAgendaActions(role, status, id) {
     }
     return '';
   }
-  return `
-    <div>
-      <button type="button" data-action="confirm" data-id="${id}">Confirmar</button>
-      <button type="button" data-action="cancel" data-id="${id}">Cancelar</button>
-    </div>
-  `;
+  if (status === 'pendiente') {
+    return `
+      <div>
+        <button type="button" data-action="confirm" data-id="${id}">Confirmar</button>
+        <button type="button" data-action="cancel" data-id="${id}">Cancelar</button>
+      </div>
+    `;
+  }
+  if (status === 'confirmado') {
+    return `
+      <div>
+        <button type="button" data-action="cancel" data-id="${id}">Cancelar</button>
+      </div>
+    `;
+  }
+  return '';
 }
 
 export function mountAgendaView() {
