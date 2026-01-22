@@ -13,6 +13,9 @@ function render(route, params = {}) {
   currentParams = params;
   const state = getState();
   appEl.innerHTML = route.view(state, params);
+  if (typeof route.mount === 'function') {
+    route.mount(state, params);
+  }
 }
 
 function renderCurrent() {
@@ -26,7 +29,7 @@ initStore({
   specialties: [],
   specialists: [],
   appointments: [],
-  ui: { loading: true }
+  ui: { loading: true, specialtyFilter: 'all' }
 });
 
 subscribe(renderCurrent);
@@ -34,8 +37,10 @@ initRouter(routes, render);
 
 loadInitialData()
   .then((data) => {
-    setState({ ...data, ui: { loading: false } });
+    const currentUi = getState().ui || {};
+    setState({ ...data, ui: { ...currentUi, loading: false } });
   })
   .catch(() => {
-    setState({ ui: { loading: false, error: 'Unable to load data.' } });
+    const currentUi = getState().ui || {};
+    setState({ ui: { ...currentUi, loading: false, error: 'Unable to load data.' } });
   });
