@@ -147,7 +147,51 @@ function getTodayLabel() {
   return labels[new Date().getDay()];
 }
 
-export function mountSpecialtiesView() {
+function toQueryString(filters) {
+  const params = new URLSearchParams();
+  if (filters.specialtyFilter && filters.specialtyFilter !== 'all') {
+    params.set('specialty', filters.specialtyFilter);
+  }
+  if (filters.nameFilter) {
+    params.set('name', filters.nameFilter);
+  }
+  if (filters.availabilityFilter && filters.availabilityFilter !== 'all') {
+    params.set('availability', filters.availabilityFilter);
+  }
+  const query = params.toString();
+  return query ? `?${query}` : '';
+}
+
+function syncFiltersFromQuery(query) {
+  const current = getState().ui || {};
+  const nextFilters = {
+    specialtyFilter: query.specialty || 'all',
+    nameFilter: query.name || '',
+    availabilityFilter: query.availability || 'all'
+  };
+  const hasChanges =
+    current.specialtyFilter !== nextFilters.specialtyFilter ||
+    current.nameFilter !== nextFilters.nameFilter ||
+    current.availabilityFilter !== nextFilters.availabilityFilter;
+
+  if (hasChanges) {
+    setState({ ui: { ...current, ...nextFilters } });
+  }
+}
+
+function updateHashFromState() {
+  const current = getState().ui || {};
+  const query = toQueryString(current);
+  const nextHash = `#/specialties${query}`;
+  if (location.hash !== nextHash) {
+    location.hash = nextHash;
+  }
+}
+
+export function mountSpecialtiesView(state, params) {
+  const query = params?.query || {};
+  syncFiltersFromQuery(query);
+
   const select = document.getElementById('specialty-filter');
   const clear = document.getElementById('specialty-filter-clear');
   const nameInput = document.getElementById('name-filter');
@@ -158,6 +202,7 @@ export function mountSpecialtiesView() {
       const value = event.target.value || 'all';
       const current = getState().ui || {};
       setState({ ui: { ...current, specialtyFilter: value } });
+      updateHashFromState();
     });
   }
 
@@ -166,6 +211,7 @@ export function mountSpecialtiesView() {
       const value = event.target.value || '';
       const current = getState().ui || {};
       setState({ ui: { ...current, nameFilter: value } });
+      updateHashFromState();
     });
   }
 
@@ -174,6 +220,7 @@ export function mountSpecialtiesView() {
       const value = event.target.value || 'all';
       const current = getState().ui || {};
       setState({ ui: { ...current, availabilityFilter: value } });
+      updateHashFromState();
     });
   }
 
@@ -188,6 +235,7 @@ export function mountSpecialtiesView() {
           availabilityFilter: 'all'
         }
       });
+      updateHashFromState();
     });
   }
 }
