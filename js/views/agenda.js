@@ -13,13 +13,19 @@ export function agendaView(state) {
 
   const appointments = state.appointments || [];
   const specialists = state.specialists || [];
+  const role = state.role || 'patient';
+
+  const visibleAppointments =
+    role === 'patient'
+      ? appointments.filter((item) => item.status !== 'cancelado')
+      : appointments;
 
   return `
     <section class="panel">
       <h2>Agenda del especialista</h2>
-      <p class="meta">Turnos registrados en el sistema.</p>
+      <p class="meta">${getAgendaCopy(role)}</p>
       <div class="card-grid">
-        ${appointments
+        ${visibleAppointments
           .map(
             (item) => `
           <article class="card">
@@ -27,10 +33,7 @@ export function agendaView(state) {
             <p class="meta">Paciente: ${item.patientName}</p>
             <p class="meta">Especialista: ${getSpecialistName(specialists, item.specialistId)}</p>
             <p class="meta">Estado: ${item.status}</p>
-            <div>
-              <button type="button" data-action="confirm" data-id="${item.id}">Confirmar</button>
-              <button type="button" data-action="cancel" data-id="${item.id}">Cancelar</button>
-            </div>
+            ${renderAgendaActions(role, item.status, item.id)}
           </article>
         `
           )
@@ -43,6 +46,35 @@ export function agendaView(state) {
 function getSpecialistName(list, id) {
   const match = list.find((item) => item.id === id);
   return match ? match.name : 'Sin especialista';
+}
+
+function getAgendaCopy(role) {
+  if (role === 'specialist') {
+    return 'Agenda personal con acciones sobre turnos.';
+  }
+  if (role === 'admin') {
+    return 'Agenda global del sistema.';
+  }
+  return 'Tus turnos solicitados y confirmados.';
+}
+
+function renderAgendaActions(role, status, id) {
+  if (role === 'patient') {
+    if (status === 'pendiente' || status === 'confirmado') {
+      return `
+        <div>
+          <button type="button" data-action="cancel" data-id="${id}">Cancelar</button>
+        </div>
+      `;
+    }
+    return '';
+  }
+  return `
+    <div>
+      <button type="button" data-action="confirm" data-id="${id}">Confirmar</button>
+      <button type="button" data-action="cancel" data-id="${id}">Cancelar</button>
+    </div>
+  `;
 }
 
 export function mountAgendaView() {

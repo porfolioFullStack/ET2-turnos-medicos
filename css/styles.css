@@ -87,6 +87,21 @@ a:hover {
   border-color: var(--accent);
 }
 
+.role-switcher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.role-switcher select {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+
 .app-shell {
   padding: 28px 5vw 60px;
   min-height: 60vh;
